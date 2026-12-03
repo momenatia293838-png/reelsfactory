@@ -103,32 +103,46 @@ export async function generateVoiceover({
     cleanText;
 
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: {
-      'x-goog-api-key': apiKey.trim(),
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({
-      contents: [{ parts: [{ text: promptText }] }],
-      generationConfig: {
-        responseModalities: ['AUDIO'],
-        speechConfig: {
-          voiceConfig: { prebuiltVoiceConfig: { voiceName } }
+  let part = null;
+  let lastReason = '';
+  for (let attempt = 1; attempt <= 4 && !part; attempt++) {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'x-goog-api-key': apiKey.trim(),
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: promptText }] }],
+        generationConfig: {
+          responseModalities: ['AUDIO'],
+          speechConfig: {
+            voiceConfig: { prebuiltVoiceConfig: { voiceName } }
+          }
         }
+      })
+    });
+
+    if (!res.ok) {
+      const errText = await res.text();
+      if (res.status >= 500 || res.status === 429) {
+        lastReason = `HTTP ${res.status}`;
+        await new Promise((r) => setTimeout(r, 1500 * attempt));
+        continue;
       }
-    })
-  });
+      throw new Error(`Gemini TTS error (${res.status}): ${errText.slice(0, 400)}`);
+    }
 
-  if (!res.ok) {
-    const errText = await res.text();
-    throw new Error(`Gemini TTS error (${res.status}): ${errText.slice(0, 400)}`);
+    const data = await res.json();
+    part = (data?.candidates?.[0]?.content?.parts || []).find((p) => p?.inlineData?.data);
+    if (!part) {
+      lastReason = data?.candidates?.[0]?.finishReason || data?.promptFeedback?.blockReason || 'no audio';
+      console.warn(`Gemini TTS attempt ${attempt} gave no audio (${lastReason})`);
+      await new Promise((r) => setTimeout(r, 1000 * attempt));
+    }
   }
-
-  const data = await res.json();
-  const part = (data?.candidates?.[0]?.content?.parts || []).find((p) => p?.inlineData?.data);
   if (!part) {
-    throw new Error('Gemini لم يُرجع صوتاً — جرّب صوتاً آخر أو موديل TTS آخر');
+    throw new Error(`Gemini لم يُرجع صوتاً بعد 4 محاولات (${lastReason}) — جرّب صوتاً آخر أو موديل TTS آخر`);
   }
 
   // Gemini returns raw PCM (audio/L16;rate=24000), convert to MP3 via FFmpeg
