@@ -7,7 +7,7 @@ import { once } from 'node:events';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
 import { OUTPUT_DIR, ensureDirs } from './config.js';
-import { getAudioDurationSec } from './elevenlabs.js';
+import { getAudioDurationSec } from './gemini.js';
 
 const execFileAsync = promisify(execFile);
 

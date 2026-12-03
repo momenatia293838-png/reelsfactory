@@ -117,6 +117,7 @@ ${styleGuide}
 قواعد إضافية مهمة:
 1. اكتب السكريبت كله باللهجة المصرية العامية الطبيعية المنطوقة (بدون فصحى جامدة، وبدون إيموجي أو هاشتاجات في النص المنطوق).
 2. المدة المطلوبة للفيديو: ${dur} ثانية — التزم بدقة بعدد كلمات بين ${preset.words} وعدد مشاهد ${preset.scenes}.
+3. حقول headline و cardLabel بتظهر على الشاشة، فاكتبها بالعامية المصرية (مش فصحى)، وكل مشهد له headline و cardLabel مختلفين عن باقي المشاهد، وcardLabel ما يكررش الـ headline.
 3. قسّم السكريبت إلى ${preset.scenes} متتابعة، كل مشهد يغطي جملة أو جملتين متكاملتين.
 4. أخرج النتيجة بصيغة JSON فقط بدون أي نص خارج الـ JSON، بالهيكل التالي:
 {
@@ -209,7 +210,9 @@ Each object MUST have ONLY these exact keys:
 Rules:
 - NEVER write HTML, CSS, or English/Franco-Arabic words in badge, headline, statValue, or cardLabel.
 - NEVER use step counters like "الخطوة 2 من 4" or "Step 2 of 4" in badge.
-- Write all units in Arabic (e.g. "100 هرتز", "0.5 تسلا", "5 ساعات").`;
+- Write all units in Arabic (e.g. "100 هرتز", "0.5 تسلا", "5 ساعات").
+- اللهجة: كل النصوص العربية اللي بتظهر على الشاشة (badge, headline, statValue, cardLabel) لازم تكون بالعامية المصرية البسيطة زي كلام الراوي، مش فصحى. مثال: بدل "لماذا تكرهون تسجيلاتنا" اكتب "ليه بتكره صوتك؟"، وبدل "اهتزاز عظم الجمجمة" اكتب "الصوت بيهز عضم راسك". استخدم كلمات زي: ليه، إزاي، دي، ده، بيحصل، عشان، كده.
+- التنوع: كل مشهد لازم يكون له headline و cardLabel مختلفين تماماً عن باقي المشاهد. ممنوع تكرار نفس العبارة أو نفس المعنى في مشهدين، وممنوع يكون cardLabel نفس headline في نفس المشهد. cardLabel يضيف معلومة جديدة من الـ narration، مش يعيد العنوان.`;
 
   const segmentsSummary = (segments || []).map((s, i) => ({
     index: i + 1,

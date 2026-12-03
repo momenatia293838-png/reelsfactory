@@ -66,7 +66,7 @@ const NODE_DEFS = [
   },
   {
     id: 'voiceover',icon: '🎙', title: 'التعليق الصوتي',
-    desc: 'تحويل السكريبت لصوت عربي عبر ElevenLabs',
+    desc: 'تحويل السكريبت لصوت عربي عبر Gemini',
     x: 700, y: 60,
     outputs: ['timestamps']
   },
@@ -629,21 +629,19 @@ async function loadSettingsIntoModal() {
   $('llmBaseUrl').value   = s.llm?.baseUrl  || 'http://127.0.0.1:31415/v1';
   $('llmApiKey').value    = s.llm?.apiKey   || '';
   $('llmModel').value     = s.llm?.model    || 'auto';
-  $('elApiKey').value     = s.elevenlabs?.apiKey    || '';
-  $('elModelId').value    = s.elevenlabs?.modelId   || 'eleven_multilingual_v2';
-  $('elSpeed').value      = s.elevenlabs?.speed     ?? 1.05;
+  $('elApiKey').value     = s.gemini?.apiKey    || '';
+  $('elModelId').value    = s.gemini?.model     || 'gemini-2.5-flash-preview-tts';
+  $('elSpeed').value      = s.gemini?.speed     ?? 1.05;
   $('elSpeedVal').textContent = $('elSpeed').value;
-  $('elStability').value  = s.elevenlabs?.stability ?? 0.45;
-  $('elStabilityVal').textContent = $('elStability').value;
-  if (s.elevenlabs?.voiceId) {
+  {
+    const vName = s.gemini?.voiceName || 'Kore';
     const sel = $('elVoiceSelect');
-    if (![...sel.options].some(o => o.value === s.elevenlabs.voiceId)) {
+    if (![...sel.options].some(o => o.value === vName)) {
       const opt = document.createElement('option');
-      opt.value = s.elevenlabs.voiceId;
-      opt.textContent = s.elevenlabs.voiceName || s.elevenlabs.voiceId;
+      opt.value = vName; opt.dataset.name = vName; opt.textContent = vName;
       sel.appendChild(opt);
     }
-    sel.value = s.elevenlabs.voiceId;
+    sel.value = vName;
   }
   $('dgApiKey').value    = s.deepgram?.apiKey   || '';
   $('dgModel').value     = s.deepgram?.model    || 'nova-3';
@@ -917,7 +915,6 @@ function wireEvents() {
 
   /* Range sliders */
   $('elSpeed').oninput    = e => $('elSpeedVal').textContent    = e.target.value;
-  $('elStability').oninput= e => $('elStabilityVal').textContent= e.target.value;
 
   /* Color pickers sync */
   [['colorAccent','colorAccentHex'],['colorSecondary','colorSecondaryHex'],['colorBg','colorBgHex'],['colorSurface','colorSurfaceHex']].forEach(([pick, hex]) => {
@@ -946,9 +943,9 @@ function wireEvents() {
       sel.innerHTML = '';
       for (const v of voices) {
         const opt = document.createElement('option');
-        opt.value = v.voice_id; opt.dataset.name = v.name;
-        const accent = v.labels?.accent ? ` — ${v.labels.accent}` : '';
-        opt.textContent = `${v.name} (${v.category}${accent})`;
+        const vn = typeof v === 'string' ? v : (v.name || v.voiceName || v.voice_id || v.id);
+        opt.value = typeof v === 'string' ? v : (v.voiceName || v.name || v.voice_id || v.id); opt.dataset.name = vn;
+        opt.textContent = (v && v.description) ? `${vn} (${v.description})` : vn;
         sel.appendChild(opt);
       }
       if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
@@ -965,7 +962,7 @@ function wireEvents() {
     const themeMode = document.querySelector('input[name="themeMode"]:checked')?.value || 'dark';
     const payload = {
       llm: { baseUrl: $('llmBaseUrl').value.trim(), apiKey: $('llmApiKey').value.trim(), model: $('llmModel').value.trim() || 'auto' },
-      elevenlabs: { apiKey: $('elApiKey').value.trim(), voiceId: sel.value, voiceName: selOpt?.dataset?.name || '', modelId: $('elModelId').value.trim() || 'eleven_multilingual_v2', speed: Number($('elSpeed').value), stability: Number($('elStability').value) },
+      gemini: { apiKey: $('elApiKey').value.trim(), voiceName: sel.value || 'Kore', model: $('elModelId').value.trim() || 'gemini-2.5-flash-preview-tts', speed: Number($('elSpeed').value) },
       deepgram: { apiKey: $('dgApiKey').value.trim(), model: $('dgModel').value.trim() || 'nova-3', language: $('dgLanguage').value.trim() || 'ar' },
       render: { fps: Number($('renderFps').value) || 30 },
       theme: {

@@ -20,13 +20,11 @@ export const DEFAULT_SETTINGS = {
     apiKey:  '',
     model:   'auto'
   },
-  elevenlabs: {
+  gemini: {
     apiKey:    '',
-    voiceId:   '',
-    voiceName: '',
-    modelId:   'eleven_multilingual_v2',
-    speed:     1.05,
-    stability: 0.45
+    voiceName: 'Kore',
+    model:     'gemini-2.5-flash-preview-tts',
+    speed:     1.0
   },
   deepgram: {
     apiKey:   '',
@@ -115,8 +113,7 @@ export async function saveSettings(newSettings) {
   await ensureDirs();
   const current = await loadSettings();
   const merged  = mergeDeep(current, newSettings);
-  merged.elevenlabs.speed     = Math.min(1.2, Math.max(0.7, Number(merged.elevenlabs.speed)     || 1.0));
-  merged.elevenlabs.stability = Math.min(1,   Math.max(0,   Number(merged.elevenlabs.stability) || 0.5));
+  merged.gemini.speed = Math.min(1.5, Math.max(0.7, Number(merged.gemini.speed) || 1.0));
   merged.render.fps    = Math.min(60, Math.max(15, Number(merged.render.fps) || 30));
   merged.render.width  = 1080;
   merged.render.height = 1920;

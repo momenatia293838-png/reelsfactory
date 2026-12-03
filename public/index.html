@@ -159,21 +159,20 @@
           </div>
         </fieldset>
         <fieldset class="sg">
-          <legend>2. التعليق الصوتي (ElevenLabs)</legend>
+          <legend>2. التعليق الصوتي (Gemini - Google AI Studio)</legend>
           <div class="fg">
             <label>API Key</label>
             <div class="inline-row">
-              <input id="elApiKey" class="input ltr" type="password" placeholder="xi-..."/>
+              <input id="elApiKey" class="input ltr" type="password" placeholder="AIza..."/>
               <button id="loadVoicesBtn" class="btn btn-sm" type="button">تحميل الأصوات</button>
             </div>
           </div>
           <div class="fg2">
             <div class="fg"><label>الصوت</label><select id="elVoiceSelect" class="input"><option value="">— اختر صوتاً —</option></select></div>
-            <div class="fg"><label>Model ID</label><input id="elModelId" class="input ltr" type="text" placeholder="eleven_multilingual_v2"/></div>
+            <div class="fg"><label>Model</label><input id="elModelId" class="input ltr" type="text" placeholder="gemini-2.5-flash-preview-tts"/></div>
           </div>
-          <div class="fg2">
-            <div class="fg"><label>السرعة: <strong id="elSpeedVal">1.05</strong></label><input id="elSpeed" type="range" min="0.7" max="1.2" step="0.05" value="1.05"/></div>
-            <div class="fg"><label>الثبات: <strong id="elStabilityVal">0.45</strong></label><input id="elStability" type="range" min="0" max="1" step="0.05" value="0.45"/></div>
+          <div class="fg">
+            <label>السرعة: <strong id="elSpeedVal">1.05</strong></label><input id="elSpeed" type="range" min="0.7" max="1.2" step="0.05" value="1.05"/>
           </div>
         </fieldset>
         <fieldset class="sg">

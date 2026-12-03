@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { OUTPUT_DIR, ensureDirs } from './config.js';
-import { getAudioDurationSec } from './elevenlabs.js';
+import { getAudioDurationSec } from './gemini.js';
 
 function normalizeArabic(str) {
   return String(str || '')

@@ -473,10 +473,41 @@ export async function generateScenes({ topic, scriptData, timestampsData, llmSet
       accentColor: accent,
       iconQuery,
       template,
+      badge,
+      _icon: inlineIconSvg,
       source: planSource,
       html
     };
   }));
+
+  // De-duplicate on-screen text: no same text twice in one scene or in consecutive scenes
+  const norm = (t) => String(t || '').replace(/[\u064B-\u0652\u0640]/g, '').replace(/[^\p{L}\p{N}\s]/gu, '').replace(/\s+/g, ' ').trim();
+  const seen = new Set();
+  for (let i = 0; i < scenes.length; i++) {
+    const sc = scenes[i];
+    const prev = i > 0 ? scenes[i - 1] : null;
+    if (norm(sc.cardLabel) && (norm(sc.cardLabel) === norm(sc.headline) || (prev && norm(sc.cardLabel) === norm(prev.cardLabel)) || seen.has('c:' + norm(sc.cardLabel)))) {
+      sc.cardLabel = '';
+    }
+    if (prev && norm(sc.headline) === norm(prev.headline)) {
+      sc.headline = sanitizePlainField(sc.cardLabel, 6, { arabicOnly: true }) || sanitizePlainField(sc.narration, 4, { arabicOnly: true }) || sc.headline;
+      if (norm(sc.cardLabel) === norm(sc.headline)) sc.cardLabel = '';
+    }
+    seen.add('c:' + norm(sc.cardLabel));
+    sc.html = renderTemplateSceneHtml({
+      template: sc.template,
+      badge: sanitizePlainField(sc.badge || '', 4, { arabicOnly: true, stripStepCounter: true }) || pickTopicTag(i, scenes.length),
+      headline: sc.headline,
+      statValue: sc.keyStat,
+      cardLabel: sc.cardLabel,
+      accent: sc.accentColor,
+      theme,
+      inlineIconSvg: sc._icon || '',
+      index: i,
+      total: scenes.length
+    });
+    delete sc._icon;
+  }
 
   const finalDuration = Math.max(duration, scenes.length ? scenes[scenes.length - 1].end : 0);
   const renderHtml = buildRenderHtml({ title: scriptData?.title || topic || 'Reel Studio', scenes, words, durationSec: finalDuration, theme });

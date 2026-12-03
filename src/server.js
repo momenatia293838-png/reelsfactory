@@ -9,7 +9,7 @@ import {
   listProjects, saveProject, loadProject, deleteProject
 } from './config.js';
 import { generateEgyptianScript } from './llm.js';
-import { listVoices, generateVoiceover, getAudioDurationSec } from './elevenlabs.js';
+import { listVoices, generateVoiceover, getAudioDurationSec } from './gemini.js';
 import { transcribeWithDeepgram } from './deepgram.js';
 import { generateScenes, buildRenderHtml } from './sceneGenerator.js';
 import { renderVideo, checkRendererTools } from './renderer.js';
@@ -174,7 +174,7 @@ async function handleApi(req, res, urlObj) {
   if (method === 'POST' && pathname === '/api/voices') {
     const body = await readJsonBody(req);
     const settings = await loadSettings();
-    return sendJson(res, 200, { voices: await listVoices(body.apiKey ?? settings.elevenlabs.apiKey) });
+    return sendJson(res, 200, { voices: await listVoices(body.apiKey ?? settings.gemini.apiKey) });
   }
 
   /* ── Voiceover / TTS ─────────────────────────────────────────── */
@@ -184,11 +184,10 @@ async function handleApi(req, res, urlObj) {
     const savedScript = await readJsonIfExists(path.join(OUTPUT_DIR, 'script.json'));
     const result = await generateVoiceover({
       text:      body.text || savedScript?.cleanNarrationText || savedScript?.fullScript,
-      apiKey:    body.apiKey    ?? settings.elevenlabs.apiKey,
-      voiceId:   body.voiceId   ?? settings.elevenlabs.voiceId,
-      modelId:   body.modelId   ?? settings.elevenlabs.modelId,
-      speed:     body.speed     ?? settings.elevenlabs.speed,
-      stability: body.stability ?? settings.elevenlabs.stability
+      apiKey:  body.apiKey  ?? settings.gemini.apiKey,
+      voiceId: body.voiceId ?? settings.gemini.voiceName,
+      modelId: body.modelId ?? settings.gemini.model,
+      speed:   body.speed   ?? settings.gemini.speed
     });
     return sendJson(res, 200, result);
   }
@@ -259,8 +258,8 @@ async function handleApi(req, res, urlObj) {
         scriptData.topic = body.topic;
         await fs.writeFile(path.join(OUTPUT_DIR,'script.json'), JSON.stringify(scriptData,null,2),'utf8');
 
-        updateJob(job,{ step:'voiceover', percent:22, message:'2/5 جاري توليد التعليق الصوتي عبر ElevenLabs...' });
-        const voResult = await generateVoiceover({ text: scriptData.cleanNarrationText || scriptData.fullScript, apiKey: settings.elevenlabs.apiKey, voiceId: settings.elevenlabs.voiceId, modelId: settings.elevenlabs.modelId, speed: settings.elevenlabs.speed, stability: settings.elevenlabs.stability });
+        updateJob(job,{ step:'voiceover', percent:22, message:'2/5 جاري توليد التعليق الصوتي عبر Gemini...' });
+        const voResult = await generateVoiceover({ text: scriptData.cleanNarrationText || scriptData.fullScript, apiKey: settings.gemini.apiKey, voiceId: settings.gemini.voiceName, modelId: settings.gemini.model, speed: settings.gemini.speed });
 
         updateJob(job,{ step:'timestamps', percent:42, message:'3/5 جاري استخراج توقيت كل كلمة عبر Deepgram...' });
         const tsResult = await transcribeWithDeepgram({ audioPath: voResult.audioPath, apiKey: settings.deepgram.apiKey, model: settings.deepgram.model, language: settings.deepgram.language, originalScript: scriptData.fullScript || '' });
