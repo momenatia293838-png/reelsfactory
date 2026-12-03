@@ -1,0 +1,56 @@
+{
+  "llm": {
+    "baseUrl": "http://127.0.0.1:31415/v1",
+    "apiKey": "",
+    "model": "auto"
+  },
+  "gemini": {
+    "apiKey": "",
+    "voiceName": "Kore",
+    "model": "gemini-2.5-flash-preview-tts",
+    "speed": 1.0
+  },
+  "deepgram": {
+    "apiKey": "",
+    "model": "nova-3",
+    "language": "ar"
+  },
+  "render": {
+    "fps": 30,
+    "width": 1080,
+    "height": 1920
+  },
+  "theme": {
+    "mode": "dark",
+    "bg": "#0F172A",
+    "accent": "#E05A47",
+    "secondary": "#3B82F6",
+    "surface": "#1E293B",
+    "text": "#F1F5F9"
+  },
+  "pipeline": {
+    "mode": "approve"
+  },
+  "youtube": {
+    "clientId": "",
+    "clientSecret": "",
+    "refreshToken": "",
+    "accessToken": "",
+    "tokenExpiry": 0,
+    "channelTitle": "",
+    "channelAvatar": "",
+    "defaultPrivacy": "private"
+  },
+  "tiktok": {
+    "clientKey": "",
+    "clientSecret": "",
+    "accessToken": "",
+    "refreshToken": "",
+    "tokenExpiry": 0,
+    "openId": "",
+    "displayName": "",
+    "username": "",
+    "avatarUrl": "",
+    "defaultPrivacy": "SELF_ONLY"
+  }
+}
