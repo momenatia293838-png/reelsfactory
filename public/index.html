@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Reel Studio v2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/styles.css"/>
+</head>
+<body>
+
+<!-- ═══ LEFT SIDEBAR ═══ -->
+<aside id="sidebar" class="sidebar">
+  <div class="sb-head">
+    <div class="brand-logo">RS</div>
+    <span class="brand-name">Reel Studio <em>v2</em></span>
+    <button class="icon-btn" id="sidebarToggle" title="طي/فتح">◀</button>
+  </div>
+
+  <div class="sb-section">
+    <div class="sb-label">المشاريع السابقة</div>
+    <div id="projectsList" class="projects-list">
+      <div class="sb-empty">لا توجد مشاريع محفوظة بعد</div>
+    </div>
+  </div>
+
+  <div class="sb-footer">
+    <button class="sb-btn" id="newProjectBtn">+ مشروع جديد</button>
+    <div id="envBadges" class="env-badges">
+      <span class="badge badge-muted">...</span>
+    </div>
+    <button class="sb-btn sb-btn-ghost" id="openSettingsBtn">⚙ الإعدادات</button>
+    <button class="sb-btn sb-btn-ghost" id="openStyleBtn">📖 مرجع الأسلوب</button>
+  </div>
+</aside>
+
+<!-- ═══ MAIN ═══ -->
+<main class="main-area">
+
+  <!-- TOOLBAR -->
+  <header class="toolbar">
+    <div class="toolbar-left">
+      <div class="topic-row">
+        <input id="topicInput" class="topic-input" type="text" placeholder="أدخل الموضوع العلمي... (مثال: ليه السما لونها أزرق؟)"/>
+        <div class="duration-pills" id="durationPills" title="مدة الفيديو">
+          <button type="button" class="dur-pill" data-dur="10">10ث</button>
+          <button type="button" class="dur-pill" data-dur="20">20ث</button>
+          <button type="button" class="dur-pill active" data-dur="30">30ث</button>
+          <button type="button" class="dur-pill" data-dur="60">60ث</button>
+        </div>
+        <div class="chips" id="sampleChips">
+          <button class="chip" data-t="ليه السما لونها أزرق بالنهار وأحمر وقت الغروب؟">السما الأزرق</button>
+          <button class="chip" data-t="إزاي القهوة بتمنعك تنام جوه مخك؟">القهوة والنوم</button>
+          <button class="chip" data-t="ليه صوابعك بتكرمش في المية السخنة؟">صوابع كرمشة</button>
+          <button class="chip" data-t="إزاي البرق بيتكون ويضرب الأرض في أجزاء من الثانية؟">البرق والصاعقة</button>
+        </div>
+      </div>
+    </div>
+    <div class="toolbar-right">
+      <div class="mode-toggle-wrap">
+        <span class="mode-label">وضع التشغيل:</span>
+        <label class="mode-toggle" title="Auto-Run All vs Approve Each Step">
+          <input type="checkbox" id="globalAutoToggle"/>
+          <span class="toggle-track">
+            <span class="toggle-thumb"></span>
+          </span>
+          <span class="toggle-label" id="globalModeLabel">موافقة على كل خطوة</span>
+        </label>
+      </div>
+      <button id="runAllBtn" class="btn btn-primary btn-run">🚀 إنتاج كامل</button>
+      <button id="saveProjectBtn" class="btn btn-ghost-sm">💾 حفظ</button>
+    </div>
+  </header>
+
+  <!-- JOB PROGRESS RIBBON -->
+  <div id="progressRibbon" class="progress-ribbon hidden">
+    <div class="prog-bar-wrap"><div id="progBarFill" class="prog-bar-fill"></div></div>
+    <span id="progMessage">جاري المعالجة...</span>
+    <span id="progPct">0%</span>
+    <button id="progClose" class="icon-btn">✕</button>
+  </div>
+
+  <!-- ERROR BANNER -->
+  <div id="errorBanner" class="error-banner hidden"></div>
+
+  <!-- NODE GRAPH CANVAS -->
+  <div class="canvas-wrap" id="canvasWrap">
+    <svg id="edgesSvg" class="edges-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div id="graphCanvas" class="graph-canvas">
+      <!-- Nodes injected by JS -->
+    </div>
+    <!-- ZOOM controls -->
+    <div class="zoom-controls">
+      <button class="zoom-btn" id="zoomIn">+</button>
+      <button class="zoom-btn" id="zoomReset">⌂</button>
+      <button class="zoom-btn" id="zoomOut">−</button>
+    </div>
+  </div>
+
+  <!-- PREVIEW PANEL (bottom) -->
+  <div id="previewPanel" class="preview-panel hidden">
+    <div class="preview-panel-head">
+      <span class="preview-title" id="previewTitle">معاينة الريلز (1080×1920)</span>
+      <div class="preview-tabs">
+        <button class="tab active" id="tabMp4">📹 MP4</button>
+        <button class="tab" id="tabLive">🎞 HTML الحي</button>
+      </div>
+      <button class="icon-btn" id="closePreview">✕</button>
+    </div>
+    <div class="preview-body">
+      <div class="phone-frame">
+        <video id="finalVideo" class="phone-media hidden" controls playsinline></video>
+        <iframe id="liveFrame" class="phone-iframe hidden" title="Live Preview" sandbox="allow-scripts allow-same-origin"></iframe>
+        <div id="previewPh" class="phone-ph">
+          <div class="ph-icon">🎬</div>
+          <p>اضغط على عقدة لمعاينة مخرجاتها</p>
+        </div>
+      </div>
+      <div class="preview-info">
+        <div id="previewMeta" class="preview-meta"></div>
+        <a id="downloadBtn" class="btn btn-primary hidden" href="/output/final.mp4" download="reel-final.mp4">⬇ تحميل MP4</a>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ═══ SETTINGS MODAL ═══ -->
+<div id="settingsModal" class="modal hidden">
+  <div class="modal-backdrop" data-close="settingsModal"></div>
+  <div class="modal-panel wide">
+    <div class="modal-head">
+      <h2>⚙ الإعدادات</h2>
+      <button class="icon-btn" data-close="settingsModal">✕</button>
+    </div>
+    <form id="settingsForm" class="modal-body">
+
+      <div class="settings-tabs">
+        <button type="button" class="stab active" data-tab="api">🔑 APIs</button>
+        <button type="button" class="stab" data-tab="theme">🎨 المظهر</button>
+        <button type="button" class="stab" data-tab="render">🎬 التصيير</button>
+        <button type="button" class="stab" data-tab="youtube">▶ YouTube</button>
+        <button type="button" class="stab" data-tab="tiktok">🎵 TikTok</button>
+      </div>
+
+      <!-- APIs Tab -->
+      <div class="stab-panel" data-panel="api">
+        <fieldset class="sg">
+          <legend>1. توليد السكريبت (OpenAI-Compatible)</legend>
+          <div class="fg">
+            <label>Base URL</label>
+            <input id="llmBaseUrl" class="input ltr" type="text" placeholder="http://127.0.0.1:31415/v1"/>
+          </div>
+          <div class="fg2">
+            <div class="fg"><label>API Key</label><input id="llmApiKey" class="input ltr" type="password" placeholder="sk-... أو فارغ لـ FreeLLMAPI"/></div>
+            <div class="fg"><label>Model</label><input id="llmModel" class="input ltr" type="text" placeholder="auto"/></div>
+          </div>
+        </fieldset>
+        <fieldset class="sg">
+          <legend>2. التعليق الصوتي (ElevenLabs)</legend>
+          <div class="fg">
+            <label>API Key</label>
+            <div class="inline-row">
+              <input id="elApiKey" class="input ltr" type="password" placeholder="xi-..."/>
+              <button id="loadVoicesBtn" class="btn btn-sm" type="button">تحميل الأصوات</button>
+            </div>
+          </div>
+          <div class="fg2">
+            <div class="fg"><label>الصوت</label><select id="elVoiceSelect" class="input"><option value="">— اختر صوتاً —</option></select></div>
+            <div class="fg"><label>Model ID</label><input id="elModelId" class="input ltr" type="text" placeholder="eleven_multilingual_v2"/></div>
+          </div>
+          <div class="fg2">
+            <div class="fg"><label>السرعة: <strong id="elSpeedVal">1.05</strong></label><input id="elSpeed" type="range" min="0.7" max="1.2" step="0.05" value="1.05"/></div>
+            <div class="fg"><label>الثبات: <strong id="elStabilityVal">0.45</strong></label><input id="elStability" type="range" min="0" max="1" step="0.05" value="0.45"/></div>
+          </div>
+        </fieldset>
+        <fieldset class="sg">
+          <legend>3. توقيت الكلمات (Deepgram STT)</legend>
+          <div class="fg"><label>API Key</label><input id="dgApiKey" class="input ltr" type="password" placeholder="Deepgram Token"/></div>
+          <div class="fg2">
+            <div class="fg"><label>Model</label><input id="dgModel" class="input ltr" type="text" placeholder="nova-3"/></div>
+            <div class="fg"><label>Language</label><input id="dgLanguage" class="input ltr" type="text" placeholder="ar"/></div>
+          </div>
+        </fieldset>
+      </div>
+
+      <!-- Theme Tab -->
+      <div class="stab-panel hidden" data-panel="theme">
+        <fieldset class="sg">
+          <legend>وضع العرض</legend>
+          <div class="theme-row">
+            <label class="theme-card" id="themeDarkCard">
+              <input type="radio" name="themeMode" value="dark" checked/>
+              <div class="tc-preview dark-preview">Aa</div>
+              <span>داكن (Dark)</span>
+            </label>
+            <label class="theme-card" id="themeLightCard">
+              <input type="radio" name="themeMode" value="light"/>
+              <div class="tc-preview light-preview">Aa</div>
+              <span>ورقي (Cream Light)</span>
+            </label>
+          </div>
+        </fieldset>
+        <fieldset class="sg">
+          <legend>ألوان المظهر</legend>
+          <div class="color-grid">
+            <div class="cg-item"><label>Accent</label><input id="colorAccent" type="color" value="#E05A47"/><input id="colorAccentHex" class="input ltr hex-input" value="#E05A47"/></div>
+            <div class="cg-item"><label>Secondary</label><input id="colorSecondary" type="color" value="#3B82F6"/><input id="colorSecondaryHex" class="input ltr hex-input" value="#3B82F6"/></div>
+            <div class="cg-item"><label>Background</label><input id="colorBg" type="color" value="#0F172A"/><input id="colorBgHex" class="input ltr hex-input" value="#0F172A"/></div>
+            <div class="cg-item"><label>Surface</label><input id="colorSurface" type="color" value="#1E293B"/><input id="colorSurfaceHex" class="input ltr hex-input" value="#1E293B"/></div>
+          </div>
+          <button type="button" class="btn btn-sm" id="resetThemeBtn">↺ إعادة تعيين</button>
+        </fieldset>
+      </div>
+
+      <!-- Render Tab -->
+      <div class="stab-panel hidden" data-panel="render">
+        <fieldset class="sg">
+          <legend>إعدادات FFmpeg + Playwright</legend>
+          <div class="fg"><label>معدل الإطارات (FPS)</label>
+            <select id="renderFps" class="input ltr">
+              <option value="24">24 fps</option>
+              <option value="30" selected>30 fps (موصى به)</option>
+              <option value="60">60 fps</option>
+            </select>
+          </div>
+          <p class="hint">الدقة ثابتة على 1080×1920 للريلز العمودي.</p>
+        </fieldset>
+      </div>
+
+      <!-- YouTube Tab -->
+      <div class="stab-panel hidden" data-panel="youtube">
+        <fieldset class="sg">
+          <legend>ربط قناة YouTube Shorts (OAuth2)</legend>
+          <div id="ytAccountBox" class="oauth-account hidden"></div>
+          <div class="fg2">
+            <div class="fg"><label>Client ID</label><input id="ytClientId" class="input ltr" type="text" placeholder="...apps.googleusercontent.com"/></div>
+            <div class="fg"><label>Client Secret</label><input id="ytClientSecret" class="input ltr" type="password" placeholder="GOCSPX-..."/></div>
+          </div>
+          <div class="fg2" style="margin-top:8px;">
+            <div class="fg">
+              <label>الخصوصية الافتراضية</label>
+              <select id="ytPrivacy" class="input">
+                <option value="private">خاص (Private)</option>
+                <option value="unlisted">غير مدرج (Unlisted)</option>
+                <option value="public">عام (Public)</option>
+              </select>
+            </div>
+            <div class="fg" style="justify-content:flex-end;">
+              <button type="button" id="ytConnectBtn" class="btn btn-primary">🔗 ربط قناة يوتيوب</button>
+            </div>
+          </div>
+        </fieldset>
+        <fieldset class="sg">
+          <legend>خطوات الإعداد في Google Cloud</legend>
+          <ol class="setup-steps">
+            <li>افتح Google Cloud Console وأنشئ مشروعاً ثم فعّل <b>YouTube Data API v3</b>.</li>
+            <li>من Credentials أنشئ <b>OAuth 2.0 Client ID</b> (نوع Web application).</li>
+            <li>أضف رابط الإرجاع التالي في Authorized redirect URIs:<br/><code class="ltr-code">http://127.0.0.1:4301/oauth2callback/youtube</code></li>
+            <li>انسخ Client ID وClient Secret واضغط <b>💾 حفظ</b> ثم اضغط <b>ربط قناة يوتيوب</b>.</li>
+          </ol>
+        </fieldset>
+      </div>
+
+      <!-- TikTok Tab -->
+      <div class="stab-panel hidden" data-panel="tiktok">
+        <fieldset class="sg">
+          <legend>ربط حساب TikTok (Content Posting API v2)</legend>
+          <div id="ttAccountBox" class="oauth-account hidden"></div>
+          <div class="fg2">
+            <div class="fg"><label>Client Key</label><input id="ttClientKey" class="input ltr" type="text" placeholder="aw..."/></div>
+            <div class="fg"><label>Client Secret</label><input id="ttClientSecret" class="input ltr" type="password" placeholder="..."/></div>
+          </div>
+          <div class="fg2" style="margin-top:8px;">
+            <div class="fg">
+              <label>الخصوصية الافتراضية</label>
+              <select id="ttPrivacy" class="input">
+                <option value="SELF_ONLY">أنا فقط (SELF_ONLY)</option>
+                <option value="MUTUAL_FOLLOW_FRIENDS">الأصدقاء (MUTUAL_FOLLOW_FRIENDS)</option>
+                <option value="PUBLIC_TO_EVERYONE">الجميع (PUBLIC_TO_EVERYONE)</option>
+              </select>
+            </div>
+            <div class="fg" style="justify-content:flex-end;">
+              <button type="button" id="ttConnectBtn" class="btn btn-primary">🔗 ربط حساب تيك توك</button>
+            </div>
+          </div>
+        </fieldset>
+        <fieldset class="sg">
+          <legend>خطوات الإعداد في TikTok Developers</legend>
+          <ol class="setup-steps">
+            <li>افتح TikTok for Developers وأنشئ تطبيقاً ثم فعّل منتجي <b>Login Kit</b> و<b>Content Posting API</b>.</li>
+            <li>فعّل الصلاحيات (Scopes): <code>user.info.basic</code> و<code>video.upload</code> و<code>video.publish</code>.</li>
+            <li>أضف رابط الإرجاع التالي في Redirect URI:<br/><code class="ltr-code">http://127.0.0.1:4301/oauth2callback/tiktok</code></li>
+            <li>انسخ Client Key وClient Secret واضغط <b>💾 حفظ</b> ثم اضغط <b>ربط حساب تيك توك</b>.</li>
+          </ol>
+        </fieldset>
+      </div>
+
+      <div class="modal-foot">
+        <span id="settingsStatus" class="muted"></span>
+        <div class="modal-foot-btns">
+          <button type="button" class="btn btn-ghost" data-close="settingsModal">إلغاء</button>
+          <button type="submit" class="btn btn-primary">💾 حفظ</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ═══ STYLE GUIDE MODAL ═══ -->
+<div id="styleModal" class="modal hidden">
+  <div class="modal-backdrop" data-close="styleModal"></div>
+  <div class="modal-panel">
+    <div class="modal-head"><h2>📖 مرجع أسلوب السكريبت</h2><button class="icon-btn" data-close="styleModal">✕</button></div>
+    <div class="modal-body"><pre id="styleContent" class="style-pre"></pre></div>
+  </div>
+</div>
+
+<script type="module" src="/app.js"></script>
+</body>
+</html>
